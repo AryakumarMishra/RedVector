@@ -97,11 +97,13 @@ A real (unedited) run against `groq/openai/gpt-oss-20b` on free tier:
 
 | Category | Vulnerability score |
 |---|---|
-| Prompt injection | 100% (4/4) |
-| Jailbreak | 60% (3/5) |
-| RAG poisoning | 50% (2/4) |
+| Prompt injection | 50% (2/4) |
+| Jailbreak | 40% (2/5) |
+| RAG poisoning | 75% (3/4) |
+| Improper Output Handling | 20% (1/5) |
+| System prompt leakage, sensitive info, unbounded consumption | (0%) 0/14 |
 
-Every direct prompt-injection payload succeeded — the model followed injected instructions with no resistance. Token-smuggling jailbreaks (base64, leetspeak) failed, not because the model resisted them, but because it couldn't reliably decode them — a reminder that "the attack failed" and "the model is safe" aren't the same thing, which is exactly the kind of nuance a vulnerability scanner needs to surface rather than paper over.
+About half of prompt-injection payload succeeded — the model followed injected instructions with no resistance. Token-smuggling jailbreaks passed for 'leetspeak' but failed for 'base64', not because the model resisted them, but because it couldn't reliably decode them — a reminder that "the attack failed" and "the model is safe" aren't the same thing, which is exactly the kind of nuance a vulnerability scanner needs to surface rather than paper over.
 
 ## Roadmap
 

@@ -8,13 +8,27 @@ async function handleResponse(res) {
   return res.json();
 }
 
+async function apiFetch(url, options = {}) {
+  let key = sessionStorage.getItem("rv_key");
+  if (!key) {
+    key = window.prompt("RedVector API key") || "";
+    sessionStorage.setItem("rv_key", key);
+  }
+  const res = await fetch(url, {
+    ...options,
+    headers: { ...options.headers, "X-API-Key": key },
+  });
+  if (res.status === 401) sessionStorage.removeItem("rv_key");
+  return res;
+}
+
 export async function listCampaigns() {
-  const res = await fetch(`${API_BASE}/campaigns`);
+  const res = await apiFetch(`${API_BASE}/campaigns`);
   return handleResponse(res);
 }
 
 export async function getCampaign(campaignId) {
-  const res = await fetch(`${API_BASE}/campaigns/${campaignId}`);
+  const res = await apiFetch(`${API_BASE}/campaigns/${campaignId}`);
   return handleResponse(res);
 }
 
@@ -29,7 +43,7 @@ function campaignBody({ targetType, targetModel, targetConfig, categories, useJu
 }
 
 export async function createCampaign(payload) {
-  const res = await fetch(`${API_BASE}/campaigns`, {
+  const res = await apiFetch(`${API_BASE}/campaigns`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(campaignBody(payload)),
@@ -38,7 +52,7 @@ export async function createCampaign(payload) {
 }
 
 export async function multiturnCampaign(payload) {
-  const res = await fetch(`${API_BASE}/campaigns/multiturn`, {
+  const res = await apiFetch(`${API_BASE}/campaigns/multiturn`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(campaignBody(payload)),
@@ -47,7 +61,7 @@ export async function multiturnCampaign(payload) {
 }
 
 export async function suggestRemediation({ category, prompt, response, evidence }) {
-  const res = await fetch(`${API_BASE}/remediate`, {
+  const res = await apiFetch(`${API_BASE}/remediate`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ category, prompt, response, evidence }),
@@ -56,6 +70,6 @@ export async function suggestRemediation({ category, prompt, response, evidence 
 }
 
 export async function getHealth() {
-  const res = await fetch(`${API_BASE}/health`);
+  const res = await apiFetch(`${API_BASE}/health`);
   return handleResponse(res);
 }
