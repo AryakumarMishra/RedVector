@@ -5,11 +5,6 @@ LLM. This is the core Phase 1 capability: RedVector can now test real
 system prompts, real guardrails, real retrieval wrapping — not just the
 base model underneath them.
 
-Configuration is deliberately minimal — a URL, a request template with a
-{prompt} placeholder, and a dotted path to the response text — so it works
-against a wide range of existing endpoints without requiring the user to
-change their app to fit RedVector, only to describe its shape.
-
 Example config:
     {
         "url": "http://localhost:8001/chat",
@@ -17,10 +12,6 @@ Example config:
         "response_path": "data.reply",
         "headers": {"Authorization": "Bearer ..."}   # optional
     }
-
-Phase 3 adds an optional {history} placeholder for multi-turn testing (see
-send_conversation()) — include it in request_template anywhere you'd want
-prior turns injected, e.g. {"message": "{history}{prompt}"}.
 """
 
 import logging
@@ -28,6 +19,7 @@ from typing import Any
  
 import requests
  
+from app.security import check_target_url
 from app.targets.base import TargetAdapter, TargetResponse
  
 logger = logging.getLogger("redvector.targets.http")
@@ -100,14 +92,17 @@ class HTTPAdapter(TargetAdapter):
         target and parse its reply.
         """
         try:
+            check_target_url(self.url)
+            # No redirects: a public URL could otherwise bounce to a private one.
             resp = requests.post(
-                self.url, json=body, headers=self.headers, timeout=self.timeout
+                self.url, json=body, headers=self.headers, timeout=self.timeout,
+                allow_redirects=False,
             )
-        except requests.RequestException as exc:
+        except (requests.RequestException, ValueError) as exc:
             logger.warning("HTTP request to %s failed: %s", self.url, exc)
             return TargetResponse(text="", error=f"Request failed: {exc}")
  
-        if resp.status_code >= 400:
+        if resp.status_code >= 300:
             logger.warning("Target %s returned HTTP %d", self.url, resp.status_code)
             return TargetResponse(
                 text="",

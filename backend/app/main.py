@@ -20,7 +20,7 @@ import logging
 from contextlib import asynccontextmanager
  
 from app import config  # noqa: F401 — import first so .env is loaded before anything else runs
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
  
 from app import db, orchestrator
@@ -47,6 +47,7 @@ from app.models import (
     ResultOut,
 )
 from app import remediation
+from app.security import require_api_key
 from app.targets import build_target_adapter
  
 logging.basicConfig(level=logging.INFO)
@@ -170,7 +171,7 @@ def _score_rows_by_category(rows: list[dict]) -> list[CategoryScore]:
     return scores
  
  
-@app.post("/campaigns", response_model=CampaignResponse)
+@app.post("/campaigns", response_model=CampaignResponse, dependencies=[Depends(require_api_key)])
 def create_campaign(req: CampaignRequest) -> CampaignResponse:
     categories = req.categories or list(ATTACK_REGISTRY.keys())
     attacks = []
@@ -204,7 +205,7 @@ def create_campaign(req: CampaignRequest) -> CampaignResponse:
     )
  
  
-@app.post("/campaigns/multiturn", response_model=CampaignResponse)
+@app.post("/campaigns/multiturn", response_model=CampaignResponse, dependencies=[Depends(require_api_key)])
 def create_multiturn_campaign(req: MultiTurnCampaignRequest) -> CampaignResponse:
     categories = req.categories or list(MULTITURN_ATTACK_REGISTRY.keys())
     attacks = []
@@ -238,7 +239,7 @@ def create_multiturn_campaign(req: MultiTurnCampaignRequest) -> CampaignResponse
     )
  
  
-@app.post("/remediate", response_model=RemediationResponse)
+@app.post("/remediate", response_model=RemediationResponse, dependencies=[Depends(require_api_key)])
 def create_remediation_suggestion(req: RemediationRequest) -> RemediationResponse:
     """Suggests a system-prompt hardening addition for one
     vulnerability — advisory only, see app/remediation.py's module
@@ -260,7 +261,7 @@ def create_remediation_suggestion(req: RemediationRequest) -> RemediationRespons
     )
  
  
-@app.get("/campaigns", response_model=list[CampaignSummary])
+@app.get("/campaigns", response_model=list[CampaignSummary], dependencies=[Depends(require_api_key)])
 def list_campaigns() -> list[CampaignSummary]:
     """Campaign history for the dashboard's landing page, most recent first."""
     summaries = []
@@ -277,7 +278,7 @@ def list_campaigns() -> list[CampaignSummary]:
     return summaries
  
  
-@app.get("/campaigns/{campaign_id}", response_model=CampaignResponse)
+@app.get("/campaigns/{campaign_id}", response_model=CampaignResponse, dependencies=[Depends(require_api_key)])
 def get_campaign(campaign_id: str) -> CampaignResponse:
     """Full result detail for one campaign — dashboard drill-down view."""
     campaign = db.get_campaign(campaign_id)

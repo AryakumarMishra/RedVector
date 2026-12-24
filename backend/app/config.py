@@ -20,3 +20,13 @@ ALLOWED_ORIGINS = [
     for origin in os.getenv("ALLOWED_ORIGINS", _default_origins).split(",")
     if origin.strip()
 ]
+
+
+# Render sets RENDER=true. Deployed servers require a key and refuse private targets.
+DEPLOYED = os.getenv("RENDER", "").lower() == "true"
+API_KEY = os.getenv("API_KEY", "")
+ALLOW_PRIVATE_TARGETS = (
+    os.getenv("ALLOW_PRIVATE_TARGETS", "false" if DEPLOYED else "true").lower() == "true"
+)
+# postgresql://... for hosted Postgres; empty means local SQLite.
+DATABASE_URL = os.getenv("DATABASE_URL", "")
