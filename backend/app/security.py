@@ -12,12 +12,12 @@ from urllib.parse import urlsplit
 
 
 def require_api_key(x_api_key: str | None = Header(default = None)) -> None:
-    if not config.API_KEY:
+    if not config.LOGIN_API_KEY:
         if config.DEPLOYED: # fail closed: a forgotten key must not leave API open
-            raise HTTPException(503, "Server has no API_KEY configured")
+            raise HTTPException(503, "Server has no LOGIN_API_KEY configured")
         return # local development
 
-    if not hmac.compare_digest((x_api_key or "").encode(), config.API_KEY.encode()):
+    if not hmac.compare_digest((x_api_key or "").encode(), config.LOGIN_API_KEY.encode()):
         raise HTTPException(401, "Missing or invalid X-API-Key header")
 
 

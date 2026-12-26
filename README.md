@@ -111,4 +111,3 @@ Shipped (v3): seven OWASP LLM attack modules, two multi-turn (OWASP LLM) attack 
 
 Not yet built, scoped for later:
 - **Custom payload upload** — let a user bring their own attack library instead of only the built-in YAML sets.
-- **Persistent hosted storage** — swap SQLite for a free-tier hosted Postgres so campaign history survives redeploys on ephemeral hosts.
